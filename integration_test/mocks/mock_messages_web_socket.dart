@@ -155,7 +155,7 @@ class MockMessengerWebSocket implements MessengerWebSocket {
   }
 
   @override
-  void readMessagesBeforeTime({required int chatId, required DateTime time}) {
+  void readMessages({required int chatId, required DateTime time}) {
     _readMessagesBeforeTimeWasCalls.add((chatId, time));
   }
 

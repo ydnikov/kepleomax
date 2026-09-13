@@ -1,5 +1,4 @@
 import 'package:kepleomax/core/network/apis/messages/message_dtos.dart';
-import 'package:kepleomax/core/network/websockets/models/read_messages_update.dart';
 import 'package:sqflite/sqflite.dart';
 
 abstract class MessagesLocalDataSource {
@@ -8,8 +7,6 @@ abstract class MessagesLocalDataSource {
   Future<void> insert(MessageDto message);
 
   Future<void> insertAll(Iterable<MessageDto> messages);
-
-  Future<void> readMessages(ReadMessagesUpdate data);
 
   Future<void> update(MessageDto message);
 
@@ -62,23 +59,6 @@ class MessagesLocalDataSourceImpl implements MessagesLocalDataSource {
         );
       }
     });
-  }
-
-  @override
-  Future<void> readMessages(ReadMessagesUpdate data) async {
-    final placeholders = List.filled(data.messagesIds.length, '?').join(', ');
-
-    if (data.byCurrentUser == true) {
-      await _database.rawUpdate(
-        'UPDATE messages SET views_count = views_count + 1, is_read = 1 WHERE id IN ($placeholders)',
-        data.messagesIds,
-      );
-    } else {
-      await _database.rawUpdate(
-        'UPDATE messages SET views_count = views_count + 1 WHERE id IN ($placeholders)',
-        data.messagesIds,
-      );
-    }
   }
 
   @override

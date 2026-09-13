@@ -27,27 +27,21 @@ import 'package:kepleomax/core/network/websockets/models/new_message_update.dart
 import 'package:kepleomax/core/network/websockets/models/online_status_update.dart';
 import 'package:kepleomax/core/network/websockets/models/read_messages_update.dart';
 import 'package:kepleomax/core/network/websockets/models/typing_activity_update.dart';
+import 'package:kepleomax/core/network/websockets/models/unread_count_update.dart';
 import 'package:kepleomax/core/services/notifications_service.dart';
 import 'package:kepleomax/core/utils/sort_chats.dart';
 import 'package:kepleomax/core/utils/stateful_stream.dart';
 
-part 'on_chat_deleted.dart';
-
 part 'on_channel_sub.dart';
-
 part 'on_channel_unsub.dart';
-
 part 'on_channel_update.dart';
-
+part 'on_chat_deleted.dart';
 part 'on_delete_message.dart';
-
 part 'on_new_message.dart';
-
 part 'on_online_update.dart';
-
 part 'on_read_messages.dart';
-
 part 'on_typing_update.dart';
+part 'on_unread_count_update.dart';
 
 abstract class MessengerRepository implements Disposable {
   /// api/db calls
@@ -101,6 +95,7 @@ class MessengerRepositoryImpl implements MessengerRepository {
     _subs.addAll([
       _webSocket.newMessageUpdatesStream.listen(_onNewMessageUpdate),
       _webSocket.readMessagesStream.listen(_onReadMessages),
+      _webSocket.unreadCountUpdatesStream.listen(_onUnreadCountUpdate),
       _webSocket.deletedMessageStream.listen(_onDeletedMessage),
       _webSocket.onlineUpdatesStream.listen(_onOnlineUpdate),
       _webSocket.typingUpdatesStream.listen(_onTypingUpdate),

@@ -23,7 +23,6 @@ abstract class MessageDto with _$MessageDto {
     required int chatId,
     required int senderId,
     required String message,
-    required bool isReadByCurrentUser,
     required int createdAt,
     required int? editedAt,
     required bool fromCache,
@@ -40,15 +39,10 @@ abstract class MessageDto with _$MessageDto {
       senderId: json['sender_id'] as int,
       message: json['message'] as String,
       type: json['type'] as String,
-      isReadByCurrentUser: json['is_read'] == 1
-          ? true
-          : json['is_read'] == 0
-          ? false
-          : json['is_read'] as bool,
       createdAt: json['created_at'] as int,
       editedAt: json['edited_at'] as int?,
       fromCache: fromCache,
-      viewsCount: json['views_count'] as int,
+      viewsCount: 0, // json['views_count'] as int,
     );
   }
 
@@ -58,7 +52,6 @@ abstract class MessageDto with _$MessageDto {
         chatId: chatId,
         senderId: -1,
         message: message,
-        isReadByCurrentUser: true,
         createdAt: 8640000000000000,
         editedAt: null,
         fromCache: true,
@@ -71,7 +64,6 @@ abstract class MessageDto with _$MessageDto {
     'is_current_user': isCurrentUser ? 1 : 0,
     'message': message,
     'type': type,
-    'is_read': isReadByCurrentUser ? 1 : 0,
     'created_at': createdAt,
     'edited_at': editedAt,
     'views_count': viewsCount,

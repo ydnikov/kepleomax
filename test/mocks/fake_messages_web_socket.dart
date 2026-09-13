@@ -25,7 +25,7 @@ class FakeMessagesWebSocket implements MessengerWebSocket {
   void readAllMessages({required int chatId}) {}
 
   @override
-  void readMessagesBeforeTime({required int chatId, required DateTime time}) {}
+  void readMessages({required int chatId, required DateTime time}) {}
 
   @override
   void subscribeOnOnlineStatusUpdatesIfNot({required Iterable<int> usersIds}) {}

@@ -6,16 +6,13 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_callkit_incoming/entities/call_event.dart';
 import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:kepleomax/core/app.dart';
 import 'package:kepleomax/core/app_constants.dart';
 import 'package:kepleomax/core/di/initialize_dependencies.dart';
 import 'package:kepleomax/core/flavor.dart';
 import 'package:kepleomax/core/logger.dart';
-import 'package:kepleomax/core/models/user.dart';
 import 'package:kepleomax/core/network/common/user_dto.dart';
 import 'package:kepleomax/core/services/calls_notifications_service.dart';
 import 'package:kepleomax/core/services/calls_service.dart';
-import 'package:kepleomax/features/chats/chats_screen_navigator.dart';
 
 class NotificationService {
   NotificationService._privateConstructor();
@@ -86,20 +83,26 @@ class NotificationService {
     _localNotifications.cancel(id);
   }
 
-  void closeNotifications(Iterable<int> ids) {
-    for (final id in ids) {
-      _localNotifications.cancel(id);
-    }
-  }
+  Future<void> closeNotifications(int chatId, {int? toMessageId}) async {
+    final activeNotifications = await _localNotifications.getActiveNotifications();
 
-  void closeWithChatId(int chatId) {
-    _localNotifications.getActiveNotifications().then((activeNotifications) {
-      for (final notification in activeNotifications) {
-        if (notification.payload == chatId.toString()) {
-          _localNotifications.cancel(notification.id!);
+    final chatIdStr = chatId.toString();
+
+    for (final notif in activeNotifications) {
+      if (notif.id == null || notif.payload == null) continue;
+
+      /// try because there is possible fails on jsonDecode (if notif came from another feature)
+      try {
+        final id = notif.id!;
+        final chatId = (jsonDecode(notif.payload!)['chat_id'] as int).toString();
+
+        if (chatId == chatIdStr && (toMessageId == null || id <= toMessageId)) {
+          _localNotifications.cancel(id).onError((e, st) {
+            logger.w('Failed to cancel notification', error: e, stackTrace: st);
+          }).ignore();
         }
-      }
-    });
+      } catch (_) {}
+    }
   }
 
   Future<void> handleNotification(RemoteMessage message) async {
@@ -194,6 +197,7 @@ class NotificationService {
 
       case 'stop_all_calls_on_this_device':
         print('KlmLog stop_call_on_this_device');
+
         /// TODO will it work and not trigger background handler?
         await FlutterCallkitIncoming.endAllCalls();
         // await CallsNotificationsService.instance.endCall(

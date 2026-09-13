@@ -3,6 +3,7 @@ part of 'message_widget.dart';
 class _GeneralMessageWidget extends StatelessWidget {
   const _GeneralMessageWidget({
     required this.message,
+    required this.chat,
     required this.messageContainerGlobalKey,
     required this.onDelete,
     this.highlightCacheMessages = false,
@@ -10,6 +11,7 @@ class _GeneralMessageWidget extends StatelessWidget {
   });
 
   final Message message;
+  final Chat chat;
   final bool highlightCacheMessages;
   final GlobalKey messageContainerGlobalKey;
   final VoidCallback onDelete;
@@ -67,7 +69,7 @@ class _GeneralMessageWidget extends StatelessWidget {
                       await context.launchUrl(Uri.parse(link.url));
                     },
                     text:
-                        '${message.message}${message.isPost ? '      ${' ' * message.viewsCount.toString().length}' : ''}${message.isCurrentUser && !message.isPost ? '     ' : ' '}         ',
+                        '${message.message}${message.isPost && false ? '      ${' ' * message.viewsCount.toString().length}' : ''}${message.isCurrentUser && !message.isPost ? '     ' : ' '}         ',
                     style: context.textTheme.bodyMedium?.copyWith(fontSize: 15),
                     options: const LinkifyOptions(removeWww: true),
                   ),
@@ -78,37 +80,28 @@ class _GeneralMessageWidget extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      // Text(
-                      //   '25 ',
-                      //   style: context.textTheme.bodyMedium?.copyWith(
-                      //     fontSize: 12,
-                      //     color: Colors.grey,
-                      //     letterSpacing: -0.2,
+                      // if (message.isPost) ...[
+                      //   Icon(
+                      //     Icons.remove_red_eye_outlined,
+                      //     color: message.isCurrentUser
+                      //         ? KlmColors.readMessage
+                      //         : Colors.grey,
+                      //     size: 14,
                       //   ),
-                      // ),
-                      // const Icon(Icons.remove_red_eye, size: 12),
-                      if (message.isPost) ...[
-                        Icon(
-                          Icons.remove_red_eye_outlined,
-                          color: message.isCurrentUser
-                              ? KlmColors.readMessage
-                              : Colors.grey,
-                          size: 14,
-                        ),
-                        const SizedBox(width: 1),
-                        Text(
-                          message.viewsCount.toString(),
-                          style: context.textTheme.bodyMedium?.copyWith(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w400,
-                            color: message.isCurrentUser
-                                ? KlmColors.readMessage
-                                : Colors.grey,
-                            letterSpacing: -0.2,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                      ],
+                      //   const SizedBox(width: 1),
+                      //   Text(
+                      //     message.viewsCount.toString(),
+                      //     style: context.textTheme.bodyMedium?.copyWith(
+                      //       fontSize: 12,
+                      //       fontWeight: FontWeight.w400,
+                      //       color: message.isCurrentUser
+                      //           ? KlmColors.readMessage
+                      //           : Colors.grey,
+                      //       letterSpacing: -0.2,
+                      //     ),
+                      //   ),
+                      //   const SizedBox(width: 4),
+                      // ],
                       Tooltip(
                         message: ParseTime.toPreciseDate(message.createdAt),
                         triggerMode: TooltipTriggerMode.longPress,
@@ -125,9 +118,12 @@ class _GeneralMessageWidget extends StatelessWidget {
                           ),
                         ),
                       ),
+
                       if (message.isCurrentUser && !message.isPost)
                         Icon(
-                          message.isRead ? Icons.check_box : Icons.check,
+                          message.isReadByOtherUser(chat)
+                              ? Icons.check_box
+                              : Icons.check,
                           size: 14,
                           color: KlmColors.readMessage,
                         ),

@@ -202,8 +202,7 @@ class _AppBar extends StatelessWidget implements PreferredSizeWidget {
               : data.isLoading
               ? 'Updating...'
               : 'Chats',
-          // TODO is flavor good here?
-          showLoading: (!data.isConnected || data.isLoading) && !flavor.isTesting,
+          showLoading: false, // && (!data.isConnected || data.isLoading) && !flavor.isTesting
           actions: [
             PopupMenuButton<ChatsAppBarCreateActions>(
               icon: const Icon(Icons.create_new_folder_outlined),

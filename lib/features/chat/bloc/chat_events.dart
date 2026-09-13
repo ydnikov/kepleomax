@@ -45,10 +45,10 @@ class ChatEventReadAllMessages implements ChatEvent {
   const ChatEventReadAllMessages();
 }
 
-class ChatEventReadMessagesBeforeTime implements ChatEvent {
-  const ChatEventReadMessagesBeforeTime({required this.time});
+class ChatEventReadMessages implements ChatEvent {
+  const ChatEventReadMessages({required this.triggerMessage});
 
-  final DateTime time;
+  final Message triggerMessage;
 }
 
 class ChatEventEditText implements ChatEvent {

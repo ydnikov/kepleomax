@@ -12,7 +12,7 @@ class LocalDatabaseManager {
 
   static Future<Database> _openDatabase() => openDatabase(
     'klm_database.db',
-    version: 5,
+    version: 6,
     onCreate: (db, _) async {
       await db.execute('''
         CREATE TABLE messages (
@@ -42,6 +42,8 @@ class LocalDatabaseManager {
           other_user_id INT NOT NULL,
           unread_count INT NOT NULL,
           created_at INT NOT NULL,
+          last_read_message_id INT NOT NULL,
+          last_read_message_id_other_user INT,
           channel_data JSON
         )''');
 
@@ -66,6 +68,13 @@ class LocalDatabaseManager {
           await db.execute('DELETE FROM chats');
           await db.execute('ALTER TABLE chats ADD COLUMN created_at INT NOT NULL');
           await db.execute('ALTER TABLE chats ADD COLUMN channel_data JSON');
+        } else if (i == 6) {
+          await db.execute(
+            'ALTER TABLE chats ADD COLUMN last_read_message_id INT NOT NULL DEFAULT 0',
+          );
+          await db.execute(
+            'ALTER TABLE chats ADD COLUMN last_read_message_id_other_user INT',
+          );
         }
       }
     },

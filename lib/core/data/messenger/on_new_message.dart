@@ -21,9 +21,9 @@ extension _OnNewMessageUpdateExtension on MessengerRepositoryImpl {
         (chat) => chat.id == messageDto.chatId,
       );
       if (affectedChat != null) {
-        if (!messageDto.isCurrentUser && !messageDto.isReadByCurrentUser) {
-          _chatsLocal.increaseUnreadCountBy1(affectedChat.id).ignore();
-        }
+        // if (!messageDto.isCurrentUser) {
+        //   _chatsLocal.increaseUnreadCountBy1(affectedChat.id).ignore();
+        // }
         newChats
           ..remove(affectedChat)
           ..insert(
@@ -32,10 +32,7 @@ extension _OnNewMessageUpdateExtension on MessengerRepositoryImpl {
               lastMessage: Message.fromDto(messageDto),
               lastTypingActivityTime: null,
               unreadCount:
-                  affectedChat.unreadCount +
-                  (!messageDto.isCurrentUser && !messageDto.isReadByCurrentUser
-                      ? 1
-                      : 0),
+                  affectedChat.unreadCount + (!messageDto.isCurrentUser ? 1 : 0),
             ),
           );
         _emitChatsCollection(ChatsCollection(chats: newChats));

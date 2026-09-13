@@ -2,11 +2,11 @@ part of '../chat_screen.dart';
 
 class _ReadButton extends StatefulWidget {
   const _ReadButton({
-    required ScrollController scrollController,
+    required this.scrollController,
     required this.chatId,
-  }) : _scrollController = scrollController;
+  });
 
-  final ScrollController _scrollController;
+  final ScrollController scrollController;
   final int chatId;
 
   @override
@@ -20,26 +20,26 @@ class _ReadButtonState extends State<_ReadButton> {
   /// callbacks
   @override
   void initState() {
-    widget._scrollController.addListener(_onScrollListener);
+    widget.scrollController.addListener(_onScrollListener);
     super.initState();
   }
 
   @override
   void dispose() {
-    widget._scrollController.removeListener(_onScrollListener);
+    widget.scrollController.removeListener(_onScrollListener);
     super.dispose();
   }
 
   /// listeners
   void _onScrollListener() {
     if (_lastPosition < _offsetToShow &&
-        widget._scrollController.offset > _offsetToShow) {
+        widget.scrollController.offset > _offsetToShow) {
       setState(() {});
     } else if (_lastPosition > _offsetToShow &&
-        widget._scrollController.offset < _offsetToShow) {
+        widget.scrollController.offset < _offsetToShow) {
       setState(() {});
     }
-    _lastPosition = widget._scrollController.offset;
+    _lastPosition = widget.scrollController.offset;
   }
 
   /// build
@@ -59,8 +59,8 @@ class _ReadButtonState extends State<_ReadButton> {
         final data = state.data;
         final unreadCount = data.chat.unreadCount;
         final isScrolledUp =
-            widget._scrollController.positions.length == 1 &&
-            widget._scrollController.offset > _offsetToShow;
+            widget.scrollController.positions.length == 1 &&
+            widget.scrollController.offset > _offsetToShow;
         if (unreadCount < 0 && !flavor.isRelease) {
           logger.w('unreadCount < 0: $unreadCount');
         } else if (unreadCount <= 0 && !isScrolledUp) {
@@ -82,7 +82,7 @@ class _ReadButtonState extends State<_ReadButton> {
                 onPressed: data.isLoading || !data.isConnected
                     ? null
                     : () {
-                        widget._scrollController.animateTo(
+                        widget.scrollController.animateTo(
                           0,
                           duration: const Duration(milliseconds: 200),
                           curve: Curves.easeOut,

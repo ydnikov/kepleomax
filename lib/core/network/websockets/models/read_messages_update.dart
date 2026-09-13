@@ -1,18 +1,18 @@
 class ReadMessagesUpdate {
   const ReadMessagesUpdate({
     required this.chatId,
-    required this.messagesIds,
-    required this.byCurrentUser,
+    required this.toMessageId,
+    required this.userId,
   });
 
   factory ReadMessagesUpdate.fromJson(Map<String, dynamic> json) =>
       ReadMessagesUpdate(
         chatId: json['chat_id'] as int,
-        messagesIds: (json['messages_ids'] as List<dynamic>).cast<int>().toList(),
-        byCurrentUser: json['by_current_user'] as bool?
+        toMessageId: json['to_message_id'] as int,
+        userId: json['user_id'] as int,
       );
 
   final int chatId;
-  final List<int> messagesIds;
-  final bool? byCurrentUser;
+  final int toMessageId;
+  final int userId;
 }

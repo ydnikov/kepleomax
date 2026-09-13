@@ -4,6 +4,7 @@ import 'package:flutter_linkify/flutter_linkify.dart';
 import 'package:kepleomax/core/di/dependencies.dart';
 import 'package:kepleomax/core/extensions/build_context_extensions.dart';
 import 'package:kepleomax/core/models/call_model.dart';
+import 'package:kepleomax/core/models/chat.dart';
 import 'package:kepleomax/core/models/message.dart';
 import 'package:kepleomax/core/models/user.dart';
 import 'package:kepleomax/core/navigation/app_navigator.dart';
@@ -15,7 +16,7 @@ import 'package:kepleomax/core/presentation/user_image_widget.dart';
 import 'package:kepleomax/features/chat/widgets/message_menu.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
-part 'call_widget.dart';
+part 'call_message_widget.dart';
 part 'date_widget.dart';
 part 'general_message_widget.dart';
 part 'unread_messages_widget.dart';
@@ -23,12 +24,14 @@ part 'unread_messages_widget.dart';
 class MessageWidget extends StatelessWidget {
   const MessageWidget({
     required this.message,
+    required this.chat,
     required this.user,
     required this.onDelete,
     super.key,
   });
 
   final Message message;
+  final Chat chat;
   final User user;
   final VoidCallback onDelete;
 
@@ -79,7 +82,7 @@ class MessageWidget extends StatelessWidget {
             const SizedBox(width: 10),
           ],
           if (message.type == MessageType.call)
-            _CallWidget(
+            _CallMessageWidget(
               key: Key('call_message_widget_${message.id}'),
               message: message,
               messageContainerGlobalKey: messageContainerGlobalKey,
@@ -90,6 +93,7 @@ class MessageWidget extends StatelessWidget {
             _GeneralMessageWidget(
               key: Key('general_message_widget_${message.id}'),
               message: message,
+              chat: chat,
               messageContainerGlobalKey: messageContainerGlobalKey,
               onDelete: onDelete,
               highlightCacheMessages: highlightCacheMessages,

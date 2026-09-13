@@ -18,6 +18,8 @@ abstract class Chat with _$Chat {
     required bool fromCache,
     required int unreadCount,
     required DateTime createdAt,
+    required int lastReadMessageId,
+    required int? lastReadMessageIdOtherUser,
     MessageDraft? draft,
     DateTime? lastTypingActivityTime,
   }) = _Chat;
@@ -32,6 +34,8 @@ abstract class Chat with _$Chat {
     fromCache: fromCache,
     unreadCount: dto.unreadCount,
     createdAt: DateTime.fromMillisecondsSinceEpoch(dto.createdAt),
+    lastReadMessageId: dto.lastReadMessageId,
+    lastReadMessageIdOtherUser: dto.lastReadMessageIdOtherUser,
     channelData: dto.channelData == null
         ? null
         : ChannelData.fromDto(dto.channelData!),
@@ -44,6 +48,8 @@ abstract class Chat with _$Chat {
     lastMessage: Message.loading(),
     unreadCount: 0,
     createdAt: DateTime(1970),
+    lastReadMessageId: -1,
+    lastReadMessageIdOtherUser: -1,
     channelData: null,
   );
 

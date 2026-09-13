@@ -1,7 +1,7 @@
 part of 'message_widget.dart';
 
-class _CallWidget extends StatelessWidget {
-  const _CallWidget({
+class _CallMessageWidget extends StatelessWidget {
+  const _CallMessageWidget({
     required this.message,
     required this.messageContainerGlobalKey,
     required this.onDelete,

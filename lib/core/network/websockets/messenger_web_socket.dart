@@ -12,6 +12,7 @@ import 'package:kepleomax/core/network/websockets/models/new_message_update.dart
 import 'package:kepleomax/core/network/websockets/models/online_status_update.dart';
 import 'package:kepleomax/core/network/websockets/models/read_messages_update.dart';
 import 'package:kepleomax/core/network/websockets/models/typing_activity_update.dart';
+import 'package:kepleomax/core/network/websockets/models/unread_count_update.dart';
 
 abstract class MessengerWebSocket implements Disposable {
   /// actions
@@ -19,9 +20,7 @@ abstract class MessengerWebSocket implements Disposable {
 
   void deleteMessage(int messageId);
 
-  void readAllMessages({required int chatId});
-
-  void readMessagesBeforeTime({required int chatId, required DateTime time});
+  void readMessages({required int chatId, required int toMessageId});
 
   void subscribeOnChatsUpdatesIfNot(List<int> ids);
 
@@ -33,6 +32,8 @@ abstract class MessengerWebSocket implements Disposable {
   Stream<NewMessageUpdate> get newMessageUpdatesStream;
 
   Stream<ReadMessagesUpdate> get readMessagesStream;
+
+  Stream<UnreadCountUpdate> get unreadCountUpdatesStream;
 
   Stream<DeletedMessageUpdate> get deletedMessageStream;
 
@@ -60,6 +61,8 @@ class MessengerWebSocketImpl implements MessengerWebSocket {
             _onNewMessage(NewMessageUpdate.fromJson(data));
           case 'read_messages':
             _onReadMessages(ReadMessagesUpdate.fromJson(data));
+          case 'update_unread_count':
+            _onUnreadCountUpdate(UnreadCountUpdate.fromJson(data));
           case 'deleted_message':
             _onDeletedMessage(DeletedMessageUpdate.fromJson(data));
           case 'online_status_update':
@@ -104,15 +107,11 @@ class MessengerWebSocketImpl implements MessengerWebSocket {
   }
 
   @override
-  void readAllMessages({required int chatId}) {
-    _klmWebSocket.emit('read_all', {'chat_id': chatId});
-  }
-
-  @override
-  void readMessagesBeforeTime({required int chatId, required DateTime time}) {
+  void readMessages({required int chatId, required int toMessageId}) {
+    print('KlmLog readMessages, toMessageId: $toMessageId, chatId: $chatId');
     _klmWebSocket.emit('read_before_time', {
       'chat_id': chatId,
-      'time': time.millisecondsSinceEpoch,
+      'to_message_id': toMessageId,
     });
   }
 
@@ -163,6 +162,8 @@ class MessengerWebSocketImpl implements MessengerWebSocket {
       StreamController.broadcast();
   final StreamController<ReadMessagesUpdate> _readMessagesController =
       StreamController.broadcast();
+  final StreamController<UnreadCountUpdate> _unreadCountUpdateController =
+      StreamController.broadcast();
   final StreamController<DeletedMessageUpdate> _deletedMessageController =
       StreamController.broadcast();
   final StreamController<OnlineStatusUpdate> _onlineUpdatesController =
@@ -175,8 +176,7 @@ class MessengerWebSocketImpl implements MessengerWebSocket {
   _channelUnsubUpdatesController = StreamController.broadcast();
   final StreamController<ChannelUpdate> _channelUpdatesController =
       StreamController.broadcast();
-  final StreamController<int> _chatDeletedController =
-      StreamController.broadcast();
+  final StreamController<int> _chatDeletedController = StreamController.broadcast();
 
   /// streams
   @override
@@ -185,6 +185,10 @@ class MessengerWebSocketImpl implements MessengerWebSocket {
   @override
   Stream<ReadMessagesUpdate> get readMessagesStream =>
       _readMessagesController.stream;
+
+  @override
+  Stream<UnreadCountUpdate> get unreadCountUpdatesStream =>
+      _unreadCountUpdateController.stream;
 
   @override
   Stream<DeletedMessageUpdate> get deletedMessageStream =>
@@ -229,6 +233,10 @@ class MessengerWebSocketImpl implements MessengerWebSocket {
     _readMessagesController.add(update);
   }
 
+  void _onUnreadCountUpdate(UnreadCountUpdate update) {
+    _unreadCountUpdateController.add(update);
+  }
+
   void _onDeletedMessage(DeletedMessageUpdate update) {
     _deletedMessageController.add(update);
   }
@@ -263,6 +271,7 @@ class MessengerWebSocketImpl implements MessengerWebSocket {
   void dispose() {
     _messagesController.close();
     _readMessagesController.close();
+    _unreadCountUpdateController.close();
     _deletedMessageController.close();
     _onlineUpdatesController.close();
     _typingUpdatesController.close();

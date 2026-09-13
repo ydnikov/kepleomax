@@ -31,7 +31,7 @@ extension _OnDeleteMessageExtension on MessengerRepositoryImpl {
       } else {
         /// update chat if needed
         /// TODO viewsCount == 0 will not work in group chats and channels with more
-        /// than 1 viewer
+        /// than 1 viewer (means in almost each channel)
         final decreaseUnreadCount =
             !update.deletedMessage.isCurrentUser &&
             update.deletedMessage.viewsCount == 0;

@@ -2,65 +2,30 @@ part of 'messenger_repository.dart';
 
 extension _OnReadMessagesExtension on MessengerRepositoryImpl {
   Future<void> _onReadMessages(ReadMessagesUpdate update) async {
-    _messagesLocal.readMessages(update).ignore();
-    NotificationService.instance.closeNotifications(update.messagesIds);
+    final fromCurrentUser = update.userId == AuthController.currentUserId;
 
-    if (_currentMessagesCollection != null &&
-        _currentMessagesCollection!.chatId == update.chatId) {
-      /// if by currentUser, there will be 2 events, first with byCurrentUser is false,
-      /// the second one with true. So on the second event we don't update viewsCount
-      /// again (cause it was updated on the first one)
-      final newList = _currentMessagesCollection!.messages.map(
-        (m) => update.messagesIds.contains(m.id)
-            ? m.copyWith(
-                isReadByCurrentUser: update.byCurrentUser == true || m.isReadByCurrentUser,
-                viewsCount: update.byCurrentUser == true
-                    ? m.viewsCount
-                    : m.viewsCount + 1,
-              )
-            : m,
-      );
-      _emitMessages(newList);
-    }
+    _chatsLocal
+        .readMessages(
+          update.chatId,
+          newLastId: fromCurrentUser ? update.toMessageId : null,
+          newLastIdOtherUser: fromCurrentUser ? null : update.toMessageId,
+        )
+        .ignore();
+    NotificationService.instance
+        .closeNotifications(update.toMessageId, toMessageId: update.toMessageId)
+        .ignore();
 
     if (_currentChatsCollection != null) {
-      if (update.byCurrentUser == true) {
-        _chatsLocal
-            .decreaseUnreadCount(update.chatId, update.messagesIds.length)
-            .ignore();
-        final newList = _currentChatsCollection!.chats.map(
-          (chat) => chat.id == update.chatId
-              ? chat.copyWith(
-                  unreadCount: chat.unreadCount - update.messagesIds.length,
-                )
-              : chat,
-        );
-        _emitChatsCollection(ChatsCollection(chats: newList.toList()));
-      }
+      final newList = _currentChatsCollection!.chats.map((chat) {
+        if (chat.id != update.chatId) return chat;
 
-      final updateLastMessage = update.messagesIds.contains(
-        _currentChatsCollection!.chats
-            .firstWhereOrNull((c) => c.id == update.chatId)
-            ?.lastMessage
-            ?.id,
-      );
-
-      if (updateLastMessage) {
-        final newList = _currentChatsCollection!.chats.map((chat) {
-          if (chat.id != update.chatId) return chat;
-
-          final m = chat.lastMessage!;
-          return chat.copyWith(
-            lastMessage: m.copyWith(
-              isReadByCurrentUser: update.byCurrentUser == true || m.isReadByCurrentUser,
-              viewsCount: update.byCurrentUser == true
-                  ? m.viewsCount
-                  : m.viewsCount + 1,
-            ),
-          );
-        });
-        _emitChatsCollection(ChatsCollection(chats: newList.toList()));
-      }
+        if (fromCurrentUser) {
+          return chat.copyWith(lastReadMessageId: update.toMessageId);
+        } else {
+          return chat.copyWith(lastReadMessageIdOtherUser: update.toMessageId);
+        }
+      });
+      _emitChatsCollection(ChatsCollection(chats: newList.toList()));
     }
   }
 }

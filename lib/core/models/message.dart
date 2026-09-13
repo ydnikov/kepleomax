@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:collection/collection.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:kepleomax/core/models/call_model.dart';
+import 'package:kepleomax/core/models/chat.dart';
 import 'package:kepleomax/core/network/apis/messages/message_dtos.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
@@ -18,7 +19,6 @@ abstract class Message with _$Message {
     required String rawMessage,
     required MessageType type,
     required bool fromCache,
-    required bool isReadByCurrentUser,
     required DateTime createdAt,
     DateTime? editedAt,
     CallModel? callData,
@@ -37,7 +37,6 @@ abstract class Message with _$Message {
       rawMessage: dto.message,
       type: type,
       fromCache: dto.fromCache,
-      isReadByCurrentUser: dto.isReadByCurrentUser,
       createdAt: DateTime.fromMillisecondsSinceEpoch(dto.createdAt),
       editedAt: dto.editedAt == null
           ? null
@@ -57,7 +56,6 @@ abstract class Message with _$Message {
     rawMessage: BoneMock.words(8),
     type: MessageType.loading,
     chatId: -1,
-    isReadByCurrentUser: true,
     createdAt: DateTime(10000),
   );
 
@@ -69,8 +67,6 @@ abstract class Message with _$Message {
     rawMessage: '',
     type: MessageType.unreadMessages,
     chatId: -1,
-    // should be true so counter of unread messages works properly
-    isReadByCurrentUser: true,
     createdAt: DateTime(10000),
   );
 
@@ -82,8 +78,6 @@ abstract class Message with _$Message {
     rawMessage: '',
     type: MessageType.date,
     chatId: -1,
-    // should be true so counter of unread messages works properly
-    isReadByCurrentUser: true,
     createdAt: dateTime,
   );
 
@@ -97,10 +91,14 @@ abstract class Message with _$Message {
 
   bool get isCurrentUser => userType == MessageUserType.current;
 
-  bool get isRead => isCurrentUser ? viewsCount > 0 : isReadByCurrentUser;
-
   String get message =>
       callData == null ? rawMessage : callData!.getCallType().userString;
+
+  bool isReadByCurrentUser(Chat chat) => id <= chat.lastReadMessageId;
+
+  bool isReadByOtherUser(Chat chat) => chat.lastReadMessageIdOtherUser == null
+      ? viewsCount > 0
+      : id <= chat.lastReadMessageIdOtherUser!;
 
   MessageDto toDto() => MessageDto(
     id: id,
@@ -108,7 +106,6 @@ abstract class Message with _$Message {
     senderId: senderId,
     type: type._value,
     message: rawMessage,
-    isReadByCurrentUser: isReadByCurrentUser,
     createdAt: createdAt.millisecondsSinceEpoch,
     editedAt: editedAt?.millisecondsSinceEpoch,
     fromCache: fromCache,

@@ -73,25 +73,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           );
         }
       }),
-      _messagesWebSocket.readMessagesStream.listen((update) {
-        if (update.chatId != _data.chat.id || update.byCurrentUser != true) return;
-
-        final chatWillBeUpdatedViaChatsUpdateStream =
-            _messengerRepository.currentChatsCollection?.chats
-                .where((c) => c.id == update.chatId)
-                .isNotEmpty ??
-            false;
-
-        if (!chatWillBeUpdatedViaChatsUpdateStream) {
-          add(
-            _ChatEventEmitChat(
-              chat: _data.chat.copyWith(
-                unreadCount: _data.chat.unreadCount - update.messagesIds.length,
-              ),
-            ),
-          );
-        }
-      }),
       _connectionRepository.connectionStateStream.listen(
         (isConnected) => add(_ChatEventConnectingChanged(isConnected)),
       ),
@@ -123,10 +104,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
         /// TODO can it be called before _onLoad()?
         /// needs here, because we don't have to read messages before they are loaded
-        final ChatEventReadMessagesBeforeTime event => _onReadMessagesBeforeTime(
-          event,
-          emit,
-        ),
+        final ChatEventReadMessages event => _onReadMessages(event, emit),
         _ => () {},
       },
       transformer: sequential(),
@@ -234,7 +212,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       await _checkDraftAndSet(chatId: chat.id, emit: emit);
 
       /// now it works because chat always opens at the very bottom of the scroll list
-      NotificationService.instance.closeWithChatId(chat.id);
+      NotificationService.instance.closeNotifications(chat.id).ignore();
 
       /// load
       await _messengerRepository.loadMessages(
@@ -294,20 +272,28 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     }
   }
 
-  void _onReadMessagesBeforeTime(
-    ChatEventReadMessagesBeforeTime event,
-    Emitter<ChatState> emit,
-  ) {
+  void _onReadMessages(ChatEventReadMessages event, Emitter<ChatState> emit) {
     if (_data.isLoading || !_data.isConnected) return;
 
-    _messagesWebSocket.readMessagesBeforeTime(
-      chatId: _data.chat.id,
-      time: event.time,
-    );
+    final message = event.triggerMessage;
+    if (message.isPost) {
+      _messagesWebSocket.readMessages(
+        chatId: _data.chat.id,
+        toMessageId: message.id,
+      );
+    } else {
+      _messagesWebSocket.readMessages(
+        chatId: _data.chat.id,
+        toMessageId: message.id,
+      );
+    }
   }
 
   void _onReadAllMessages(ChatEventReadAllMessages event, Emitter<ChatState> emit) {
-    _messagesWebSocket.readAllMessages(chatId: _data.chat.id);
+    _messagesWebSocket.readMessages(
+      chatId: _data.chat.id,
+      toMessageId: _data.messages.first.id,
+    );
   }
 
   void _onSendMessage(ChatEventSendMessage event, Emitter<ChatState> emit) {
@@ -389,7 +375,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       final unreadMessagesIsRequired =
           messages.isNotEmpty &&
           !messages[0].isCurrentUser &&
-          !messages[0].isReadByCurrentUser;
+          !messages[0].isReadByCurrentUser(_data.chat);
       final handleUnreadMessages =
           messages.isNotEmpty &&
           !_data.unreadMessagesValue.isLocked &&
@@ -406,7 +392,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
             firstReadMessageCreatedAt:
                 messages
                     .firstWhereOrNull(
-                      (m) => m.isReadByCurrentUser || m.isCurrentUser,
+                      (m) => m.isReadByCurrentUser(_data.chat) || m.isCurrentUser,
                     )
                     ?.createdAt ??
                 DateTime.fromMillisecondsSinceEpoch(0),

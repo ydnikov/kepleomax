@@ -37,6 +37,8 @@ class ChatDto extends Equatable {
     required this.lastMessage,
     required this.unreadCount,
     required this.createdAt,
+    required this.lastReadMessageId,
+    required this.lastReadMessageIdOtherUser,
     required this.channelData,
     this.draft,
   });
@@ -50,13 +52,17 @@ class ChatDto extends Equatable {
         ? null
         : MessageDto.fromJson(json['last_message'] as Map<String, dynamic>),
     channelData: json['is_channel'] == true ? ChannelDataDto.fromJson(json) : null,
-    unreadCount: (json['unread_count'] as num? ?? 0).toInt(),
+    unreadCount: json['unread_count'] as int,
+    lastReadMessageId: json['last_read_message_id'] as int,
+    lastReadMessageIdOtherUser: json['last_read_message_id_other_user'] as int?,
     createdAt: (json['created_at'] as int?) ?? 0,
   );
 
   /// json['other_user'] should be map\<String, dynamic>
   factory ChatDto.fromLocalJson(Map<String, dynamic> json) {
-    // print('KlmLog ChatDto.fromLocalJson, created_at: ${json['chat_created_at']}');
+    // print(
+    //   'KlmLog ChatDto.fromLocalJson, id: ${json['chat_id']} chat_last_read_message_id: ${json['chat_last_read_message_id']}',
+    // );
 
     return ChatDto(
       id: json['chat_id'] as int,
@@ -83,6 +89,9 @@ class ChatDto extends Equatable {
               chatId: json['chat_id'] as int,
               createdAt: json['draft_created_at'] as int,
             ),
+      lastReadMessageId: json['chat_last_read_message_id'] as int,
+      lastReadMessageIdOtherUser:
+          json['chat_last_read_message_id_other_user'] as int?,
       createdAt: (json['chat_created_at'] as int?) ?? 0,
     );
   }
@@ -94,6 +103,8 @@ class ChatDto extends Equatable {
     unreadCount: unreadCount,
     channelData: channelData,
     createdAt: createdAt,
+    lastReadMessageId: lastReadMessageId,
+    lastReadMessageIdOtherUser: lastReadMessageIdOtherUser,
     draft: draft,
   );
 
@@ -103,6 +114,8 @@ class ChatDto extends Equatable {
   final int unreadCount;
   final int createdAt;
   final MessageDraft? draft;
+  final int lastReadMessageId;
+  final int? lastReadMessageIdOtherUser;
   final ChannelDataDto? channelData;
 
   Map<String, dynamic> toLocalJson() => {
@@ -110,6 +123,8 @@ class ChatDto extends Equatable {
     'other_user_id': otherUser.id,
     'unread_count': unreadCount,
     'created_at': createdAt,
+    'last_read_message_id': lastReadMessageId,
+    'last_read_message_id_other_user': lastReadMessageIdOtherUser,
     'channel_data': channelData == null ? null : jsonEncode(channelData!.toJson()),
   };
 

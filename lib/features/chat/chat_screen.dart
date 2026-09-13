@@ -264,8 +264,10 @@ class _BodyState extends State<_Body> {
                                     : 3),
                             itemBuilder: (context, i) {
                               if (i >= data.messages.length) {
+                                /// fake message for skeleton animation
                                 return MessageWidget(
                                   message: Message.loading(),
+                                  chat: Chat.loading(),
                                   user: data.otherUser,
                                   onDelete: () {},
                                 );
@@ -273,7 +275,8 @@ class _BodyState extends State<_Body> {
 
                               final message = data.messages[i];
                               final checkVisibility =
-                                  !message.isReadByCurrentUser &&
+                                  !message.isSystem &&
+                                  !message.isReadByCurrentUser(data.chat) &&
                                   !message.isCurrentUser &&
                                   !message.fromCache;
 
@@ -286,6 +289,7 @@ class _BodyState extends State<_Body> {
                                 },
                                 user: data.otherUser,
                                 message: message,
+                                chat: data.chat,
                               );
 
                               if (checkVisibility) {
@@ -305,6 +309,7 @@ class _BodyState extends State<_Body> {
                         ),
                 ),
               ),
+
               if (data.chat.channelData?.userRole.isOwner ?? true)
                 _ChatBottom(
                   onSend: () {
@@ -357,8 +362,9 @@ class _BodyState extends State<_Body> {
     if (_chatBloc.isClosed) return;
 
     if (info.visibleFraction > 0.6) {
-      // TODO make createdAt + 1 (also fix backend for it)
-      _chatBloc.add(ChatEventReadMessagesBeforeTime(time: message.createdAt));
+      _chatBloc.add(
+        ChatEventReadMessages(triggerMessage: message),
+      );
     }
     // TODO why here?
     // if (message.fromCache) {

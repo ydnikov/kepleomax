@@ -19,9 +19,9 @@ abstract class ChatsLocalDataSource {
 
   Future<void> deleteById(int chatId);
 
-  Future<void> increaseUnreadCountBy1(int chatId);
+  Future<void> readMessages(int chatId, {int? newLastId, int? newLastIdOtherUser});
 
-  Future<void> decreaseUnreadCount(int chatId, int amount);
+  Future<void> updateUnreadCount(int chatId, {required int newUnreadCount});
 }
 
 class ChatsLocalDataSourceImpl implements ChatsLocalDataSource {
@@ -78,8 +78,6 @@ class ChatsLocalDataSourceImpl implements ChatsLocalDataSource {
 
   @override
   Future<List<ChatDto>> getChats() async {
-    /// chats.* should be the last in the select. id will be id of the chat, and
-    /// there are user_id and message_id fields
     final query = await _database.rawQuery('''
       SELECT 
         users.id AS user_id,
@@ -90,7 +88,7 @@ class ChatsLocalDataSourceImpl implements ChatsLocalDataSource {
         users.last_activity_time AS user_last_activity_time,
         
         messages.id as msg_id,
-        messages.chat_id as msg_id,
+        messages.chat_id as msg_chat_id,
         messages.sender_id as msg_sender_id,
         messages.is_current_user as msg_is_current_user,
         messages.message as msg_message,
@@ -105,6 +103,8 @@ class ChatsLocalDataSourceImpl implements ChatsLocalDataSource {
         chats.unread_count as chat_unread_count,
         chats.created_at as chat_created_at,
         chats.channel_data as chat_channel_data,
+        chats.last_read_message_id as chat_last_read_message_id,
+        chats.last_read_message_id_other_user as chat_last_read_message_id_other_user,
         
         drafts.message AS draft_message,
         drafts.created_at AS draft_created_at
@@ -220,18 +220,30 @@ class ChatsLocalDataSourceImpl implements ChatsLocalDataSource {
   }
 
   @override
-  Future<void> increaseUnreadCountBy1(int chatId) async {
-    await _database.rawUpdate(
-      'UPDATE chats SET unread_count = unread_count + 1 WHERE id = ?',
-      [chatId],
+  Future<void> readMessages(
+    int chatId, {
+    int? newLastId,
+    int? newLastIdOtherUser,
+  }) async {
+    await _database.update(
+      'chats',
+      {
+        if (newLastId != null) 'last_read_message_id': newLastId,
+        if (newLastIdOtherUser != null)
+          'last_read_message_id_other_user': newLastIdOtherUser,
+      },
+      where: 'id = ?',
+      whereArgs: [chatId],
     );
   }
 
   @override
-  Future<void> decreaseUnreadCount(int chatId, int amount) async {
-    await _database.rawUpdate(
-      'UPDATE chats SET unread_count = unread_count - ? WHERE id = ?',
-      [amount, chatId],
+  Future<void> updateUnreadCount(int chatId, {required int newUnreadCount}) async {
+    await _database.update(
+      'chats',
+      {'unread_count': newUnreadCount},
+      where: 'id = ?',
+      whereArgs: [chatId],
     );
   }
 }
