@@ -49,7 +49,7 @@ abstract class Message with _$Message {
   }
 
   factory Message.loading() => Message(
-    id: -10,
+    id: loadingMessageId,
     senderId: -1,
     userType: MessageUserType.system,
     fromCache: false,
@@ -82,6 +82,7 @@ abstract class Message with _$Message {
   );
 
   /// for testing
+  static const loadingMessageId = -10;
   static const unreadMessagesId = -11;
   static const dateId = -12;
 

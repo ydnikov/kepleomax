@@ -180,9 +180,9 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     try {
       Chat? chat = event.chat;
 
+      /// if chat is null, the chat screen was opened from user_screen or people_screen
+      /// that means it can't be a channel
       if (chat == null || chat.id < 0) {
-        /// if chat is null, the chat screen was opened from user_screen or people_screen
-        /// that means it can't be a channel
         final cachedChat = await _chatsRepository.getChatWithUserFromCache(
           event.otherUser.id,
         );
@@ -191,6 +191,22 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           unawaited(_getUserAndCheckUpdates(chatId: chat.id));
         } else {
           chat = await _chatsRepository.getChatWithUser(event.otherUser.id);
+        }
+
+        _data = _data.copyWith(chat: chat);
+      } else if (Chat.isEmptyWithId(chat)) {
+        final chatId = chat.id.toString();
+        final cachedChat = await _chatsRepository.getChatWithId(chatId);
+        if (cachedChat != null) {
+          chat = cachedChat;
+          unawaited(_getUserAndCheckUpdates(chatId: chat.id));
+        } else {
+          final apiChat = await _chatsRepository.getChatWithId(chatId);
+          if (apiChat != null) {
+            chat = apiChat;
+          } else {
+            throw Exception("Chat doesn't exist");
+          }
         }
 
         _data = _data.copyWith(chat: chat);

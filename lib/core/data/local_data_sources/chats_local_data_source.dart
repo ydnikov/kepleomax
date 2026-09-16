@@ -39,17 +39,23 @@ class ChatsLocalDataSourceImpl implements ChatsLocalDataSource {
 
     if (query.isEmpty) return null;
 
-    final otherUser = await _database.query(
-      'users',
-      where: 'id = ?',
-      whereArgs: [query.first['other_user_id']],
-    );
-    if (otherUser.isEmpty) {
-      throw Exception('otherUser in cache not found');
-    }
+    final otherUserId = query.first['other_user_id'];
+
     final newJson = Map<String, dynamic>.from(query.first);
-    newJson['other_user_id'] = null;
-    newJson['other_user'] = otherUser.firstOrNull;
+
+    if (otherUserId != null) {
+      final otherUserQuery = await _database.query(
+        'users',
+        where: 'id = ?',
+        whereArgs: [query.first['other_user_id']],
+      );
+      if (otherUserQuery.isEmpty) {
+        throw Exception('otherUser in cache not found');
+      }
+      newJson['other_user_id'] = null;
+      newJson['other_user'] = otherUserQuery.firstOrNull;
+    }
+
     return ChatDto.fromJson(newJson);
   }
 
@@ -62,17 +68,17 @@ class ChatsLocalDataSourceImpl implements ChatsLocalDataSource {
     );
     if (query.isEmpty) return null;
 
-    final otherUser = await _database.query(
+    final otherUserQuery = await _database.query(
       'users',
       where: 'id = ?',
       whereArgs: [query.first['other_user_id']],
     );
-    if (otherUser.isEmpty) {
+    if (otherUserQuery.isEmpty) {
       throw Exception('otherUser in cache not found');
     }
     final newJson = Map<String, dynamic>.from(query.first);
     newJson['other_user_id'] = null;
-    newJson['other_user'] = otherUser.firstOrNull;
+    newJson['other_user'] = otherUserQuery.firstOrNull;
     return ChatDto.fromJson(newJson);
   }
 

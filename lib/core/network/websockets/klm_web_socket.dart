@@ -113,8 +113,9 @@ class KlmWebSocketImpl implements KlmWebSocket {
   @override
   Future<void> dispose() async {
     logger.d('WebSocketLog! disconnect, socket != null: ${_socket != null}');
-    await _connectionController.close();
-    await _eventsController.close();
+    /// DON'T CALL close ON THESE, cause after next init they won't work
+    // await _connectionController.close();
+    // await _eventsController.close();
     _socket?.dispose();
   }
 

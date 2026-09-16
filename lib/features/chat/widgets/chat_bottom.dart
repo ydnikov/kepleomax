@@ -60,7 +60,7 @@ class _ChatBottomState extends State<_ChatBottom> {
                 controller: widget.controller,
                 hint: widget.isChannel ? 'Broadcast' : 'Message',
                 onChanged: (_) => widget.onEdit,
-                multiline: true,
+                maxLines: null,
                 maxLength: 4000,
                 textCapitalization: TextCapitalization.sentences,
                 showCounter: false,

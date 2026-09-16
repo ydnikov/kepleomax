@@ -16,8 +16,8 @@ class KlmTextField extends StatefulWidget {
     this.validators = const [],
     this.validator,
     this.maxLength,
+    this.maxLines = 1,
     this.readOnly = false,
-    this.multiline = false,
     this.textCapitalization = TextCapitalization.none,
     this.textInputType,
     this.showCounter = true,
@@ -38,8 +38,8 @@ class KlmTextField extends StatefulWidget {
   final List<UiValidator> validators; // for bool showError
   final FormFieldValidator<String>? validator; // for formKey validation
   final int? maxLength;
+  final int? maxLines;
   final bool readOnly;
-  final bool multiline;
   final TextCapitalization textCapitalization;
   final TextInputType? textInputType;
   final bool showCounter;
@@ -90,11 +90,12 @@ class _KlmTextFieldState extends State<KlmTextField> {
             controller: widget.controller,
             focusNode: _focusNode,
             obscureText: _obscureText,
-            maxLines: widget.multiline ? null : 1,
+            minLines: 1,
+            maxLines: widget.maxLines,
             maxLength: widget.maxLength ?? 50,
             keyboardType:
                 widget.textInputType ??
-                (widget.multiline ? TextInputType.multiline : null),
+                (widget.maxLines == null || widget.maxLines! > 1 ? TextInputType.multiline : null),
             onChanged: (value) {
               setState(() {});
               widget.onChanged?.call(value);

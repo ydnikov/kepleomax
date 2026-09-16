@@ -173,7 +173,7 @@ class _EditProfileBottomSheetState extends State<EditProfileBottomSheet> {
               label: 'Description',
               maxLength: 200,
               onChanged: (newName) {},
-              multiline: true,
+              maxLines: 10,
               showErrors: _isButtonPressed,
               readOnly: _isClosing,
             ),

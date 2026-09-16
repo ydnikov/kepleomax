@@ -29,24 +29,24 @@ extension _OnDeleteMessageExtension on MessengerRepositoryImpl {
         newChats.removeWhere((c) => c.id == update.chatId);
         _emitChatsCollection(ChatsCollection(chats: newChats));
       } else {
+        final affectedChat = newChats[affectedChatIndex];
+
         /// update chat if needed
-        /// TODO viewsCount == 0 will not work in group chats and channels with more
-        /// than 1 viewer (means in almost each channel)
         final decreaseUnreadCount =
             !update.deletedMessage.isCurrentUser &&
-            update.deletedMessage.viewsCount == 0;
+            update.deletedMessage.id > affectedChat.lastReadMessageId;
         final newUnreadCount =
-            newChats[affectedChatIndex].unreadCount - (decreaseUnreadCount ? 1 : 0);
+            affectedChat.unreadCount - (decreaseUnreadCount ? 1 : 0);
 
         if (update.newLastMessage != null || update.forceNewLastMessage) {
-          newChats[affectedChatIndex] = newChats[affectedChatIndex].copyWith(
+          newChats[affectedChatIndex] = affectedChat.copyWith(
             lastMessage: update.newLastMessage == null
                 ? null
                 : Message.fromDto(update.newLastMessage!),
             unreadCount: newUnreadCount,
           );
         } else {
-          newChats[affectedChatIndex] = newChats[affectedChatIndex].copyWith(
+          newChats[affectedChatIndex] = affectedChat.copyWith(
             unreadCount: newUnreadCount,
           );
         }

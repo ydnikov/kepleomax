@@ -3,8 +3,10 @@ import 'dart:convert';
 import 'package:equatable/equatable.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:kepleomax/core/models/message_draft.dart';
+import 'package:kepleomax/core/network/apis/channels/channel_dtos.dart';
 import 'package:kepleomax/core/network/apis/messages/message_dtos.dart';
 import 'package:kepleomax/core/network/common/user_dto.dart';
+import 'package:kepleomax/core/utils/max_int.dart';
 
 part 'chats_dtos.g.dart';
 
@@ -53,7 +55,7 @@ class ChatDto extends Equatable {
         : MessageDto.fromJson(json['last_message'] as Map<String, dynamic>),
     channelData: json['is_channel'] == true ? ChannelDataDto.fromJson(json) : null,
     unreadCount: json['unread_count'] as int,
-    lastReadMessageId: json['last_read_message_id'] as int,
+    lastReadMessageId: (json['last_read_message_id'] as int?) ?? maxSafeInt,
     lastReadMessageIdOtherUser: json['last_read_message_id_other_user'] as int?,
     createdAt: (json['created_at'] as int?) ?? 0,
   );
@@ -132,46 +134,3 @@ class ChatDto extends Equatable {
   List<Object?> get props => [id, otherUser, lastMessage, unreadCount];
 }
 
-@JsonSerializable()
-class ChannelDataDto {
-  const ChannelDataDto({
-    required this.id,
-    required this.channelName,
-    required this.description,
-    required this.image,
-    required this.isOfficial,
-    required this.userChannelRole,
-    required this.tag,
-    required this.subsCount,
-    required this.createdAt,
-  });
-
-  factory ChannelDataDto.fromJson(Map<String, dynamic> json) =>
-      _$ChannelDataDtoFromJson(json);
-
-  Map<String, dynamic> toJson() => _$ChannelDataDtoToJson(this);
-
-  final int id;
-  @JsonKey(name: 'channel_name')
-  final String channelName;
-  final String description;
-  final String? image;
-  @JsonKey(name: 'is_official')
-  final bool isOfficial;
-  @JsonKey(name: 'role')
-  final UserChannelRoleDto userChannelRole;
-  final String tag;
-  @JsonKey(name: 'subs_count')
-  final int subsCount;
-  @JsonKey(name: 'channel_created_at')
-  final int createdAt;
-}
-
-@JsonEnum()
-enum UserChannelRoleDto {
-  owner,
-  subscriber,
-  none,
-  @JsonValue('keep_current')
-  keepCurrent,
-}

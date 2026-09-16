@@ -7,6 +7,7 @@ import 'package:kepleomax/core/flavor.dart';
 import 'package:kepleomax/core/logger.dart';
 import 'package:kepleomax/core/models/user.dart';
 import 'package:kepleomax/core/network/token_provider.dart';
+import 'package:kepleomax/core/services/notifications_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 User? _user;
@@ -126,6 +127,7 @@ class AuthControllerImpl implements AuthController {
     if (newUser != null) {
       await _checkFcmToken();
     } else {
+      NotificationService.instance.closeAllNotifications().ignore();
       await _deleteFcmToken();
     }
   }

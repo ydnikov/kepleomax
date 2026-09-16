@@ -43,7 +43,7 @@ class _MessengerScopeState extends State<MessengerScope> {
     _messengerRepository = _dp.messengerRepositoryBuilder();
 
     _connectionRepository.connect();
-    NotificationService.instance.init().ignore();
+    NotificationService.instance.checkBackgroundNotifications().ignore();
     super.initState();
   }
 

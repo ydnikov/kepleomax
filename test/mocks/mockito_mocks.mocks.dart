@@ -191,18 +191,33 @@ class MockChatsLocalDataSource extends _i1.Mock
           as _i4.Future<void>);
 
   @override
-  _i4.Future<void> increaseUnreadCountBy1(int? chatId) =>
+  _i4.Future<void> readMessages(
+    int? chatId, {
+    int? newLastId,
+    int? newLastIdOtherUser,
+  }) =>
       (super.noSuchMethod(
-            Invocation.method(#increaseUnreadCountBy1, [chatId]),
+            Invocation.method(
+              #readMessages,
+              [chatId],
+              {#newLastId: newLastId, #newLastIdOtherUser: newLastIdOtherUser},
+            ),
             returnValue: _i4.Future<void>.value(),
             returnValueForMissingStub: _i4.Future<void>.value(),
           )
           as _i4.Future<void>);
 
   @override
-  _i4.Future<void> decreaseUnreadCount(int? chatId, int? amount) =>
+  _i4.Future<void> updateUnreadCount(
+    int? chatId, {
+    required int? newUnreadCount,
+  }) =>
       (super.noSuchMethod(
-            Invocation.method(#decreaseUnreadCount, [chatId, amount]),
+            Invocation.method(
+              #updateUnreadCount,
+              [chatId],
+              {#newUnreadCount: newUnreadCount},
+            ),
             returnValue: _i4.Future<void>.value(),
             returnValueForMissingStub: _i4.Future<void>.value(),
           )

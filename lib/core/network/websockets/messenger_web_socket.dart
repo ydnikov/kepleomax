@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:kepleomax/core/data/models/channel_update.dart';
 import 'package:kepleomax/core/di/disposable.dart';
 import 'package:kepleomax/core/models/chat.dart';
-import 'package:kepleomax/core/network/apis/chats/chats_dtos.dart';
+import 'package:kepleomax/core/network/apis/channels/channel_dtos.dart';
 import 'package:kepleomax/core/network/websockets/klm_web_socket.dart';
 import 'package:kepleomax/core/network/websockets/models/channel_subscription_update.dart';
 import 'package:kepleomax/core/network/websockets/models/channel_unsubscription_update.dart';

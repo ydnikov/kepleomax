@@ -107,6 +107,7 @@ class _BodyState extends State<_Body> {
   String? _imagePath;
   bool _isImageEdited = false;
 
+  /// callbacks
   @override
   void initState() {
     if (widget.initialChannelData != null) {
@@ -126,6 +127,7 @@ class _BodyState extends State<_Body> {
     super.dispose();
   }
 
+  /// build
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ChannelEditorBloc, ChannelEditorState>(
@@ -234,7 +236,14 @@ class _BodyState extends State<_Body> {
                   _EditImageButton(
                     text: 'Delete Current Photo',
                     icon: Icons.delete_forever,
-                    onPressed: _removeImage,
+                    onPressed: () {
+                      if (widget.initialChannelData?.image == null &&
+                          _imagePath == null) {
+                        return;
+                      }
+
+                      _removeImage();
+                    },
                   ),
                 ],
               ),
@@ -245,7 +254,7 @@ class _BodyState extends State<_Body> {
                 readOnly: data.isLoading,
                 label: 'Description',
                 showErrors: _showNameErrors,
-                multiline: true,
+                maxLines: 10,
                 maxLength: 200,
                 onChanged: (v) {
                   /// for update button status

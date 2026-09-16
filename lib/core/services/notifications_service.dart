@@ -6,13 +6,17 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_callkit_incoming/entities/call_event.dart';
 import 'package:flutter_callkit_incoming/flutter_callkit_incoming.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:kepleomax/core/app.dart';
 import 'package:kepleomax/core/app_constants.dart';
 import 'package:kepleomax/core/di/initialize_dependencies.dart';
 import 'package:kepleomax/core/flavor.dart';
 import 'package:kepleomax/core/logger.dart';
+import 'package:kepleomax/core/models/chat.dart';
+import 'package:kepleomax/core/models/user.dart';
 import 'package:kepleomax/core/network/common/user_dto.dart';
 import 'package:kepleomax/core/services/calls_notifications_service.dart';
 import 'package:kepleomax/core/services/calls_service.dart';
+import 'package:kepleomax/features/chats/chats_screen_navigator.dart';
 
 class NotificationService {
   NotificationService._privateConstructor();
@@ -59,11 +63,20 @@ class NotificationService {
     FirebaseMessaging.onMessage.listen(handleNotification);
 
     FirebaseMessaging.onBackgroundMessage(onBackgroundMessage);
+  }
+
+  bool _wasAppLaunchNotificationProcessed = false;
+
+  Future<void> checkBackgroundNotifications() async {
+    if (_wasAppLaunchNotificationProcessed) return;
 
     final notificationAppLaunchDetails = await _localNotifications
         .getNotificationAppLaunchDetails();
+
     if (notificationAppLaunchDetails?.didNotificationLaunchApp ?? false) {
       if (notificationAppLaunchDetails!.notificationResponse != null) {
+        _wasAppLaunchNotificationProcessed = true;
+
         _handleAppOpened(notificationAppLaunchDetails.notificationResponse!);
       }
     }
@@ -79,30 +92,30 @@ class NotificationService {
     _openedChatId = -1;
   }
 
-  void closeNotification(int id) {
-    _localNotifications.cancel(id);
-  }
-
   Future<void> closeNotifications(int chatId, {int? toMessageId}) async {
     final activeNotifications = await _localNotifications.getActiveNotifications();
 
     final chatIdStr = chatId.toString();
 
     for (final notif in activeNotifications) {
-      if (notif.id == null || notif.payload == null) continue;
+      final id = notif.id;
+      final chatId = notif.tag;
 
-      /// try because there is possible fails on jsonDecode (if notif came from another feature)
-      try {
-        final id = notif.id!;
-        final chatId = (jsonDecode(notif.payload!)['chat_id'] as int).toString();
+      if (id == null || chatId == null) continue;
 
-        if (chatId == chatIdStr && (toMessageId == null || id <= toMessageId)) {
-          _localNotifications.cancel(id).onError((e, st) {
-            logger.w('Failed to cancel notification', error: e, stackTrace: st);
-          }).ignore();
-        }
-      } catch (_) {}
+      print(
+        'KlmLog close notification chatId: $chatId, id: $id; excepted: chatId: $chatIdStr, toMessageId: $toMessageId',
+      );
+      if (chatId == chatIdStr && (toMessageId == null || id <= toMessageId)) {
+        _localNotifications.cancel(id, tag: chatId).onError((e, st) {
+          logger.w('Failed to cancel notification', error: e, stackTrace: st);
+        }).ignore();
+      }
     }
+  }
+
+  Future<void> closeAllNotifications() async {
+    await _localNotifications.cancelAll();
   }
 
   Future<void> handleNotification(RemoteMessage message) async {
@@ -138,23 +151,27 @@ class NotificationService {
           if (chatId == null) return;
           if (_openedChatId != -1 && chatId == _openedChatId.toString()) return;
 
-          final otherUser = UserDto.fromJson(
-            jsonDecode(message.data['other_user'] as String) as Map<String, dynamic>,
-          );
+          final otherUser = message.data['other_user'] == null
+              ? UserDto.empty()
+              : UserDto.fromJson(
+                  jsonDecode(message.data['other_user'] as String)
+                      as Map<String, dynamic>,
+                );
 
           await _localNotifications.show(
             messagesIds[0],
             message.data['title'] as String,
             message.data['body'] as String,
-            const NotificationDetails(
+            NotificationDetails(
               android: AndroidNotificationDetails(
                 'high_importance_channel',
                 'Base notifications channel',
                 importance: Importance.max,
                 priority: Priority.max,
                 icon: '@drawable/icon_transparent',
+                tag: chatId,
               ),
-              iOS: DarwinNotificationDetails(),
+              iOS: DarwinNotificationDetails(threadIdentifier: chatId),
             ),
             payload: jsonEncode({
               'chat_id': int.parse(chatId),
@@ -166,8 +183,9 @@ class NotificationService {
 
       case 'cancel':
         {
+          final chatId = message.data['chat_id'] as String;
           for (final id in messagesIds) {
-            unawaited(_localNotifications.cancel(id));
+            unawaited(_localNotifications.cancel(id, tag: chatId));
           }
           break;
         }
@@ -218,10 +236,9 @@ class NotificationService {
         payload['other_user'] as Map<String, dynamic>,
       );
 
-      // TODO
-      // mainNavigatorGlobalKey.currentState!.push(
-      //   ChatPage(chatId: chatId, otherUser: User.fromDto(otherUser)),
-      // );
+      mainNavigatorGlobalKey.currentState!.push(
+        ChatPage(chat: Chat.emptyWithId(chatId), otherUser: User.fromDto(otherUser)),
+      );
     } catch (e, st) {
       logger.e(e, stackTrace: st);
     }
@@ -233,7 +250,6 @@ Future<void> onBackgroundMessage(RemoteMessage message) async {
   // print('KlmLog onBackgroundMessage, type: ${message.data['type']}');
 
   await Firebase.initializeApp();
-  await NotificationService.instance.setupFlutterNotifications();
   await NotificationService.instance.handleNotification(message);
 
   if (message.data['type'] == 'incoming_call') {

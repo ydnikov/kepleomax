@@ -13,6 +13,7 @@ import 'package:kepleomax/core/data/local_data_sources/drafts_local_data_source.
 import 'package:kepleomax/core/navigation/url_launcher.dart';
 import 'package:kepleomax/core/network/apis/channels/channel_api.dart';
 import 'package:kepleomax/core/network/apis/fcm/fcm_api.dart';
+import 'package:kepleomax/core/services/notifications_service.dart';
 import 'package:kepleomax/features/channel/data/channel_repository.dart';
 import 'package:kepleomax/features/chats/data/chats_repository.dart';
 import 'package:kepleomax/core/data/connection_repository.dart';
@@ -243,6 +244,7 @@ List<_InitializationStep> _steps = [
 
   _InitializationStep(DiStep.firebase, (_) async {
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await NotificationService.instance.init();
   }),
 
   _InitializationStep(DiStep.globalSettings, (_) async {

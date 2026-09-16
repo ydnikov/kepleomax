@@ -4,6 +4,7 @@ import 'package:kepleomax/core/flavor.dart';
 import 'package:kepleomax/core/models/message.dart';
 import 'package:kepleomax/core/models/message_draft.dart';
 import 'package:kepleomax/core/models/user.dart';
+import 'package:kepleomax/core/network/apis/channels/channel_dtos.dart';
 import 'package:kepleomax/core/network/apis/chats/chats_dtos.dart';
 
 part 'chat.freezed.dart';
@@ -41,6 +42,25 @@ abstract class Chat with _$Chat {
         : ChannelData.fromDto(dto.channelData!),
   );
 
+  factory Chat.emptyWithId(int id) => Chat(
+    id: id,
+    otherUser: User.loading(),
+    fromCache: false,
+    lastMessage: Message.loading(),
+    unreadCount: 0,
+    createdAt: DateTime(1970),
+    lastReadMessageId: -1,
+    lastReadMessageIdOtherUser: -1,
+    channelData: null,
+  );
+
+  static bool isEmptyWithId(Chat chat) =>
+      chat.id >= 0 &&
+      chat.otherUser.id == User.loading().id &&
+      chat.lastMessage?.id == Message.loading().id;
+
+  static const int _loadingChatId = -1;
+
   factory Chat.loading() => Chat(
     id: _loadingChatId,
     otherUser: User.loading(),
@@ -52,8 +72,6 @@ abstract class Chat with _$Chat {
     lastReadMessageIdOtherUser: -1,
     channelData: null,
   );
-
-  static const int _loadingChatId = -1;
 
   bool get isTypingRightNow =>
       lastTypingActivityTime != null &&
