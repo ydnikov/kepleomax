@@ -85,77 +85,79 @@ class _BodyState extends State<_Body> {
   /// build
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<PostEditorBloc, PostEditorState>(
-      buildWhen: (oldState, newState) {
-        if (newState is! PostEditorStateBase) return false;
-
-        if (oldState is! PostEditorStateBase) return true;
-
-        return !listEquals(oldState.data.images, newState.data.images) ||
-            oldState.data.isLoading != newState.data.isLoading;
-      },
-      listener: (context, state) {
-        if (state is PostEditorStateBase && state.updateControllers) {
-          _updateControllers(state.data);
-        }
-      },
-      builder: (context, state) {
-        if (state is! PostEditorStateBase) return const SizedBox();
-
-        final data = state.data;
-        return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      _Images(images: data.images, isLoading: data.isLoading),
-                      TextFormField(
-                        controller: _controller,
-                        maxLines: null,
-                        keyboardType: TextInputType.multiline,
-                        decoration: InputDecoration(
-                          border: InputBorder.none,
-                          hintText: data.isLoading ? '' : 'Write something here...',
+    return SafeArea(
+      child: BlocConsumer<PostEditorBloc, PostEditorState>(
+        buildWhen: (oldState, newState) {
+          if (newState is! PostEditorStateBase) return false;
+      
+          if (oldState is! PostEditorStateBase) return true;
+      
+          return !listEquals(oldState.data.images, newState.data.images) ||
+              oldState.data.isLoading != newState.data.isLoading;
+        },
+        listener: (context, state) {
+          if (state is PostEditorStateBase && state.updateControllers) {
+            _updateControllers(state.data);
+          }
+        },
+        builder: (context, state) {
+          if (state is! PostEditorStateBase) return const SizedBox();
+      
+          final data = state.data;
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        _Images(images: data.images, isLoading: data.isLoading),
+                        TextFormField(
+                          controller: _controller,
+                          maxLines: null,
+                          keyboardType: TextInputType.multiline,
+                          decoration: InputDecoration(
+                            border: InputBorder.none,
+                            hintText: data.isLoading ? '' : 'Write something here...',
+                          ),
+                          maxLength: 4000,
+                          readOnly: data.isLoading,
+                          onChanged: (newText) {
+                            context.read<PostEditorBloc>().add(
+                              PostEditorEventEditText(newText: newText),
+                            );
+                          },
                         ),
-                        maxLength: 4000,
-                        readOnly: data.isLoading,
-                        onChanged: (newText) {
+                      ],
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: data.isLoading || data.images.length >= imagesCountLimit
+                      ? null
+                      : () {
                           context.read<PostEditorBloc>().add(
-                            PostEditorEventEditText(newText: newText),
+                            const PostEditorEventAddPhotos(),
                           );
                         },
-                      ),
-                    ],
+                  child: Text(
+                    'Add photos',
+                    style: context.textTheme.bodyLarge?.copyWith(
+                      color: data.isLoading || data.images.length >= imagesCountLimit
+                          ? KlmColors.inactiveColor
+                          : KlmColors.primaryColor.shade700,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-              TextButton(
-                onPressed: data.isLoading || data.images.length >= imagesCountLimit
-                    ? null
-                    : () {
-                        context.read<PostEditorBloc>().add(
-                          const PostEditorEventAddPhotos(),
-                        );
-                      },
-                child: Text(
-                  'Add photos',
-                  style: context.textTheme.bodyLarge?.copyWith(
-                    color: data.isLoading || data.images.length >= imagesCountLimit
-                        ? KlmColors.inactiveColor
-                        : KlmColors.primaryColor.shade700,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 10),
-            ],
-          ),
-        );
-      },
+                const SizedBox(height: 10),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 }

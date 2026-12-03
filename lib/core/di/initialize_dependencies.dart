@@ -3,38 +3,35 @@ import 'package:dio/dio.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:image_picker_android/image_picker_android.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 import 'package:kepleomax/core/auth/auth_controller.dart';
 import 'package:kepleomax/core/data/auth_repository.dart';
-import 'package:kepleomax/core/data/data_sources/fcm_api_data_source.dart';
-import 'package:kepleomax/core/data/data_sources/files_api_data_source.dart';
-import 'package:kepleomax/core/data/data_sources/profile_api_data_source.dart';
-import 'package:kepleomax/core/data/data_sources/users_api_data_source.dart';
-import 'package:kepleomax/core/data/local_data_sources/drafts_local_data_source.dart';
-import 'package:kepleomax/core/navigation/url_launcher.dart';
-import 'package:kepleomax/core/network/apis/channels/channel_api.dart';
-import 'package:kepleomax/core/network/apis/fcm/fcm_api.dart';
-import 'package:kepleomax/core/services/notifications_service.dart';
-import 'package:kepleomax/features/channel/data/channel_repository.dart';
-import 'package:kepleomax/features/chats/data/chats_repository.dart';
 import 'package:kepleomax/core/data/connection_repository.dart';
 import 'package:kepleomax/core/data/data_sources/chats_api_data_sources.dart';
+import 'package:kepleomax/core/data/data_sources/fcm_api_data_source.dart';
+import 'package:kepleomax/core/data/data_sources/files_api_data_source.dart';
 import 'package:kepleomax/core/data/data_sources/messages_api_data_sources.dart';
+import 'package:kepleomax/core/data/data_sources/profile_api_data_source.dart';
+import 'package:kepleomax/core/data/data_sources/users_api_data_source.dart';
 import 'package:kepleomax/core/data/files_repository.dart';
 import 'package:kepleomax/core/data/local_data_sources/chats_local_data_source.dart';
+import 'package:kepleomax/core/data/local_data_sources/drafts_local_data_source.dart';
 import 'package:kepleomax/core/data/local_data_sources/local_database_manager.dart';
 import 'package:kepleomax/core/data/local_data_sources/messages_local_data_source.dart';
 import 'package:kepleomax/core/data/local_data_sources/users_local_data_source.dart';
 import 'package:kepleomax/core/data/messenger/combine_cache_and_api.dart';
 import 'package:kepleomax/core/data/messenger/messenger_repository.dart';
-import 'package:kepleomax/features/people/data/people_repository.dart';
-import 'package:kepleomax/features/post/data/post_repository.dart';
 import 'package:kepleomax/core/data/user_repository.dart';
 import 'package:kepleomax/core/di/dependencies.dart';
 import 'package:kepleomax/core/flavor.dart';
 import 'package:kepleomax/core/logger.dart';
+import 'package:kepleomax/core/navigation/url_launcher.dart';
 import 'package:kepleomax/core/network/apis/auth/auth_api.dart';
 import 'package:kepleomax/core/network/apis/calls/calls_api.dart';
+import 'package:kepleomax/core/network/apis/channels/channel_api.dart';
 import 'package:kepleomax/core/network/apis/chats/chats_api.dart';
+import 'package:kepleomax/core/network/apis/fcm/fcm_api.dart';
 import 'package:kepleomax/core/network/apis/files/files_api.dart';
 import 'package:kepleomax/core/network/apis/messages/messages_api.dart';
 import 'package:kepleomax/core/network/apis/posts/post_api.dart';
@@ -45,9 +42,14 @@ import 'package:kepleomax/core/network/token_provider.dart';
 import 'package:kepleomax/core/network/websockets/klm_web_socket.dart';
 import 'package:kepleomax/core/network/websockets/messenger_web_socket.dart';
 import 'package:kepleomax/core/network/websockets/rtc_web_socket.dart';
+import 'package:kepleomax/core/services/notifications_service.dart';
 import 'package:kepleomax/core/settings/app_settings.dart';
 import 'package:kepleomax/features/call/data/calls_repository.dart';
 import 'package:kepleomax/features/call/data/peer_connection_controller.dart';
+import 'package:kepleomax/features/channel/data/channel_repository.dart';
+import 'package:kepleomax/features/chats/data/chats_repository.dart';
+import 'package:kepleomax/features/people/data/people_repository.dart';
+import 'package:kepleomax/features/post/data/post_repository.dart';
 import 'package:kepleomax/firebase_options.dart';
 import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -62,7 +64,10 @@ Future<Dependencies> initializeDependencies({List<DiStep>? onlySteps}) async {
         await step.call(dp);
       }
     } catch (e, st) {
-      logger.e('Error while initializing step ${step.step}: $e', stackTrace: st);
+      logger.e(
+        'Error while initializing step ${step.step}: $e',
+        stackTrace: st,
+      );
       rethrow;
     }
   }
@@ -100,7 +105,8 @@ List<_InitializationStep> _steps = [
       responseHeader: kDebugMode,
       responseBody: kDebugMode,
       error: kDebugMode,
-      logPrint: (Object object) => debugPrint(object.toString(), wrapWidth: 1024),
+      logPrint: (Object object) =>
+          debugPrint(object.toString(), wrapWidth: 1024),
     );
 
     final dio = Dio(
@@ -151,7 +157,9 @@ List<_InitializationStep> _steps = [
   _InitializationStep(DiStep.apiDataSources, (dp) async {
     dp
       ..usersApiDataSource = UsersApiDataSourceImpl(usersApi: dp.userApi)
-      ..profileApiDataSource = ProfileApiDataSourceImpl(profileApi: dp.profileApi)
+      ..profileApiDataSource = ProfileApiDataSourceImpl(
+        profileApi: dp.profileApi,
+      )
       ..filesApiDataSource = FilesApiDataSourceImpl(filesApi: dp.filesApi)
       ..fcmApiDataSourceImpl = FcmApiDataSourceImpl(fcmApi: dp.fcmApi)
       ..chatsApiDataSource = ChatsApiDataSourceImpl(chatsApi: dp.chatsApi)
@@ -187,8 +195,10 @@ List<_InitializationStep> _steps = [
 
   _InitializationStep(DiStep.webSockets, (dp) async {
     dp
-      ..klmWebSocketBuilder = (() =>
-          KlmWebSocketImpl(baseUrl: flavor.baseUrl, tokenProvider: dp.tokenProvider))
+      ..klmWebSocketBuilder = (() => KlmWebSocketImpl(
+        baseUrl: flavor.baseUrl,
+        tokenProvider: dp.tokenProvider,
+      ))
       ..messengerWebSocketBuilder = (() =>
           MessengerWebSocketImpl(klmWebSocket: dp.read<KlmWebSocket>()))
       ..rtcWebSocketBuilder = (() =>
@@ -243,7 +253,9 @@ List<_InitializationStep> _steps = [
   }),
 
   _InitializationStep(DiStep.firebase, (_) async {
-    await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
     await NotificationService.instance.init();
   }),
 
@@ -251,6 +263,11 @@ List<_InitializationStep> _steps = [
     VisibilityDetectorController.instance.updateInterval = const Duration(
       milliseconds: 100,
     );
+
+    final instance = ImagePickerPlatform.instance;
+    if (instance is ImagePickerAndroid) {
+      instance.useAndroidPhotoPicker = true;
+    }
   }),
 ];
 

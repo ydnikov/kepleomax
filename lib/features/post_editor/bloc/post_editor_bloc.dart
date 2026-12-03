@@ -125,6 +125,7 @@ class PostEditorBloc extends Bloc<PostEditorEvent, PostEditorState> {
           source: ImageSource.gallery,
           imageQuality: 70,
         );
+
         if (image != null) {
           images = [image];
         } else {
@@ -142,6 +143,8 @@ class PostEditorBloc extends Bloc<PostEditorEvent, PostEditorState> {
           emit(PostEditorStateBase(data: _data));
         }
       }
+
+      print('KlmLog pickImage: $images');
 
       if (images.isEmpty) return;
 

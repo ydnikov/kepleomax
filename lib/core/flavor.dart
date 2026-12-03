@@ -31,8 +31,8 @@ class Flavor {
   );
 
   factory Flavor.devLocal() => Flavor(
-    baseUrl: 'http://192.168.1.125:13000',
-    imageUrl: 'http://192.168.1.125:13000/api/files/',
+    baseUrl: 'http://$_localIp:13000',
+    imageUrl: 'http://$_localIp:13000/api/files/',
     type: FlavorType.develop,
     constants: AppConstantsType.develop(),
     versionName: 'dev-local',
@@ -45,6 +45,8 @@ class Flavor {
     constants: AppConstantsType.testing(),
     versionName: 'testing',
   );
+
+  static const String _localIp = '192.168.1.195';
 
   final String baseUrl;
   final String imageUrl;

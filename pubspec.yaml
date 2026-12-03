@@ -33,7 +33,7 @@ dependencies:
   freezed_annotation: 3.1.0
   gal: ^2.3.2
   image: ^4.5.4
-  image_picker: ^1.2.0
+  image_picker: ^1.2.1
   images_keys: ^0.0.4
   intl: ^0.20.2
   inview_notifier_list: ^4.0.1
